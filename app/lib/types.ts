@@ -1,5 +1,7 @@
 export type Factor = 'skills' | 'effort' | 'working_conditions' | 'autonomy' | 'influence' | 'complexity'
 
+export const ALL_FACTORS: Factor[] = ['skills', 'effort', 'working_conditions', 'autonomy', 'influence', 'complexity']
+
 export interface Span {
   text: string
   factor: Factor | null

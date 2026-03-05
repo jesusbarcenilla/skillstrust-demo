@@ -2,7 +2,7 @@
 
 import { useReducer } from 'react'
 import { CheckCircle } from 'lucide-react'
-import { AppState, Factor, Span } from '@/app/lib/types'
+import { AppState, Factor, Span, ALL_FACTORS } from '@/app/lib/types'
 import { analyze, generate } from '@/app/lib/mockLlm'
 import HighlightedText from './HighlightedText'
 import Sidebar from './Sidebar'
@@ -13,6 +13,8 @@ type Action =
   | { type: 'ANALYSE' }
   | { type: 'RESET' }
   | { type: 'TOGGLE_FACTOR'; payload: Factor }
+  | { type: 'SHOW_ALL_FACTORS' }
+  | { type: 'HIDE_ALL_FACTORS' }
   | { type: 'OPEN_REVIEW'; payload: Factor }
   | { type: 'INSERT_SUGGESTION' }
   | { type: 'DISMISS_REVIEW' }
@@ -53,6 +55,12 @@ function reducer(state: AppState, action: Action): AppState {
       }
       return { ...state, hiddenFactors: next }
     }
+
+    case 'SHOW_ALL_FACTORS':
+      return { ...state, hiddenFactors: new Set() }
+
+    case 'HIDE_ALL_FACTORS':
+      return { ...state, hiddenFactors: new Set(ALL_FACTORS) }
 
     case 'OPEN_REVIEW':
       return {
@@ -101,7 +109,7 @@ export default function JDAnalyzer() {
       {/* Header */}
       <header className="flex items-center justify-between border-b border-gray-200 px-6 py-3">
         <div className="flex items-center gap-3">
-          <h1 className="text-lg font-semibold text-gray-900">Skills Trust JD Analyzer</h1>
+          <h1 className="text-lg font-semibold text-gray-900">JD Evidence Factor Analyzer</h1>
           <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-500">
             v{state.version}
           </span>
@@ -186,6 +194,8 @@ export default function JDAnalyzer() {
           phase={state.phase}
           onToggleFactor={f => dispatch({ type: 'TOGGLE_FACTOR', payload: f })}
           onGenerateFactor={f => dispatch({ type: 'OPEN_REVIEW', payload: f })}
+          onShowAll={() => dispatch({ type: 'SHOW_ALL_FACTORS' })}
+          onHideAll={() => dispatch({ type: 'HIDE_ALL_FACTORS' })}
         />
       </div>
     </div>

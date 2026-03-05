@@ -1,0 +1,9 @@
+Data Engineer – Digital Services Platform
+
+We are looking for a Data Engineer to join our Digital Services team. The successful candidate will hold a degree in computer science, mathematics, or a related discipline. Experience with SQL, Python, and cloud data platforms such as AWS or Azure is required. Familiarity with ETL pipeline development and data modelling is expected.
+
+The role involves designing and maintaining scalable data pipelines and warehousing solutions to support product and analytics teams. The post holder will build and optimise data infrastructure across a complex, distributed system with multiple upstream dependencies and evolving business requirements.
+
+Working closely with data scientists, software engineers, and product managers, the post holder will contribute to technical roadmap decisions and represent data engineering considerations in cross-functional forums. They will present architectural proposals and influence the direction of the wider data platform strategy.
+
+This is an individual contributor role within an established engineering team. The post holder will work within defined technical standards and follow existing patterns set by the lead architect. All major design decisions are reviewed and approved by a senior engineer before implementation.

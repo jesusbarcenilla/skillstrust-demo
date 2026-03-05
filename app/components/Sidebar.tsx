@@ -1,5 +1,5 @@
 import { AlertTriangle, Eye, EyeOff } from 'lucide-react'
-import { Factor, Span, AppState } from '@/app/lib/types'
+import { Factor, Span, AppState, ALL_FACTORS } from '@/app/lib/types'
 
 const FACTOR_LABELS: Record<Factor, string> = {
   skills: 'Skills',
@@ -9,8 +9,6 @@ const FACTOR_LABELS: Record<Factor, string> = {
   influence: 'Influence',
   complexity: 'Complexity',
 }
-
-const ALL_FACTORS: Factor[] = ['skills', 'effort', 'working_conditions', 'autonomy', 'influence', 'complexity']
 
 const DOT_COLORS: Record<Factor, string> = {
   skills:             'bg-green-400',
@@ -27,9 +25,11 @@ interface Props {
   phase: AppState['phase']
   onToggleFactor: (f: Factor) => void
   onGenerateFactor: (f: Factor) => void
+  onShowAll: () => void
+  onHideAll: () => void
 }
 
-export default function Sidebar({ spans, hiddenFactors, phase, onToggleFactor, onGenerateFactor }: Props) {
+export default function Sidebar({ spans, hiddenFactors, phase, onToggleFactor, onGenerateFactor, onShowAll, onHideAll }: Props) {
   const presentFactors = new Set(spans.filter(s => s.factor).map(s => s.factor as Factor))
   const missingFactors = ALL_FACTORS.filter(f => !presentFactors.has(f))
 
@@ -37,7 +37,17 @@ export default function Sidebar({ spans, hiddenFactors, phase, onToggleFactor, o
     <aside className="w-72 shrink-0 border-l border-gray-200 bg-gray-50 p-4 flex flex-col gap-6">
       {/* Legend */}
       <div>
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">Legend</h2>
+        <div className="flex items-center justify-between mb-2">
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Evidence Factors</h2>
+          <button
+            onClick={hiddenFactors.size === 0 ? onHideAll : onShowAll}
+            className="rounded p-0.5 hover:bg-gray-100"
+          >
+            {hiddenFactors.size === 0
+              ? <Eye size={14} className="text-gray-400" />
+              : <EyeOff size={14} className="text-gray-400" />}
+          </button>
+        </div>
         <ul className="flex flex-col gap-1">
           {ALL_FACTORS.map(factor => {
             const hidden = hiddenFactors.has(factor)
