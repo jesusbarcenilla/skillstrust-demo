@@ -1,65 +1,74 @@
-# Skills Trust Job Description Analyzer
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Project Overview
 
-A Next.js prototype that extracts and highlights evidence factors (Skills, Effort, Working Conditions, Responsibility) from job descriptions using an LLM.
+A Next.js prototype for Skills Trust that extracts and highlights evidence factors from job descriptions. It classifies text spans into six factors: **Skills**, **Effort**, **Working Conditions**, **Autonomy**, **Influence**, and **Complexity** — helping users identify gaps in JD documentation.
 
-## Tech Stack
-
-- **Framework**: Next.js 14+ (App Router)
-- **Styling**: Tailwind CSS
-- **Icons**: Lucide React
-- **State**: React `useState` / `useReducer` (no external state library)
-- **AI Model**: `gemini-2.5-flash-preview-09-2025`
-- **File parsing**: `pdf-parse` (PDF), `mammoth` (DOCX) — lower priority than text paste
-
-## Evidence Factor Taxonomy
-
-| Factor | Category | Color |
-|---|---|---|
-| `skills` | Skills | Green |
-| `effort` | Effort | Yellow |
-| `working_conditions` | Working Conditions | Orange |
-| `autonomy` | Responsibility | Blue |
-| `influence` | Responsibility | Blue |
-| `complexity` | Responsibility | Blue |
-
-## Core Data Schema
-
-```ts
-interface JobDescription {
-  id: string;
-  rawText: string;
-  analyzedSpans: Array<{
-    text: string;
-    factor: 'skills' | 'effort' | 'working_conditions' | 'autonomy' | 'influence' | 'complexity' | null;
-  }>;
-  status: 'draft' | 'approved';
-  version: number;
-}
-```
-
-## Architecture Decisions
-
-- **No backend**: Use in-memory state or localStorage only — no database.
-- **Text chunking**: Split on sentence delimiters (`.`, `!`, `?`) — no NLP tokenization.
-- **LLM as classifier**: Return structured JSON with `text_span`, `factor_type`, `confidence_score`.
-- **MVP input**: Prioritize "Paste Text" flow; file upload is secondary.
-
-## Key Features
-
-1. Text area for pasting JDs
-2. LLM analysis producing highlighted spans per factor
-3. Sidebar with toggleable factor legend
-4. Missing factor alerts dashboard
-5. "Generate [Factor]" button to fill gaps via LLM
-6. Side-by-side review UI for generated suggestions
-7. "Approve" button creates a timestamped read-only snapshot
+The LLM integration is currently **mocked** with a keyword-regex classifier (`app/lib/mockLlm.ts`). The real integration point is a planned Route Handler at `app/api/analyze/route.ts` calling `gemini-2.5-flash-preview-09-2025`.
 
 ## Commands
 
 ```bash
-npm run dev      # Start dev server
-npm run build    # Production build
-npm run lint     # Lint
+pnpm dev      # Start dev server
+pnpm build    # Production build
+pnpm lint     # Lint
 ```
+
+No test runner is configured yet. Test fixtures live in `tests/fixtures/job-descriptions/` (plain `.txt` files for manual/e2e testing).
+
+## Environment
+
+```
+GEMINI_API_KEY=...   # Required when real LLM integration is wired up
+```
+
+## Architecture
+
+**Single client component** — `app/components/JDAnalyzer.tsx` owns all state via `useReducer`. `app/page.tsx` is just a thin wrapper that renders it.
+
+**State machine phases**: `input` → `analyzed` → `approved`. The reducer enforces valid transitions; the UI renders differently for each phase.
+
+**Data flow**:
+```
+textarea → SET_TEXT
+Analyse  → ANALYSE → mockLlm.analyze() → spans[] + phase:'analyzed'
+toggle   → TOGGLE_FACTOR → hiddenFactors Set updated
+Generate → OPEN_REVIEW → mockLlm.generate() → ReviewPanel shown
+Insert   → INSERT_SUGGESTION → span appended, ReviewPanel closed
+Approve  → APPROVE → Snapshot created, phase:'approved', read-only
+Reset    → RESET → back to initial state
+```
+
+**Core types** (`app/lib/types.ts`):
+- `Factor` — union of 6 string literals
+- `Span` — `{ text: string, factor: Factor | null }`
+- `AppState` — full reducer state including `hiddenFactors: Set<Factor>` and `snapshot: Snapshot | null`
+
+**Mock LLM** (`app/lib/mockLlm.ts`):
+- `analyze(text)` — splits on `/(?<=[.!?])\s+/`, tests each sentence against `FACTOR_PATTERNS` (first match wins), returns `Span[]`
+- `generate(factor)` — returns a canned sentence from a static `Record<Factor, string>`
+
+## Evidence Factor Taxonomy
+
+| Factor | Highlight Color |
+|---|---|
+| `skills` | Green (`bg-green-200`) |
+| `effort` | Yellow (`bg-yellow-200`) |
+| `working_conditions` | Orange (`bg-orange-200`) |
+| `autonomy` | Light blue (`bg-blue-100`) |
+| `influence` | Mid blue (`bg-blue-300`) |
+| `complexity` | Dark blue (`bg-blue-500`) |
+
+## Tailwind v4 Notes
+
+- No `tailwind.config.js` — v4 auto-detects source files
+- All color classes must be **full literal strings** in source (no template literal construction like `` `bg-${color}-200` ``)
+- Entry point is `@import "tailwindcss"` in `app/globals.css`
+
+## Next Steps (Planned)
+
+- Wire `app/api/analyze/route.ts` to call Gemini and replace mock
+- Add file upload (PDF via `pdf-parse`, DOCX via `mammoth`)
+- Add a real e2e test runner (Playwright recommended) using fixtures in `tests/fixtures/job-descriptions/`
