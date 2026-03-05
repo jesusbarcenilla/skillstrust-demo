@@ -16,7 +16,7 @@ type Action =
   | { type: 'SHOW_ALL_FACTORS' }
   | { type: 'HIDE_ALL_FACTORS' }
   | { type: 'OPEN_REVIEW'; payload: Factor }
-  | { type: 'INSERT_SUGGESTION' }
+  | { type: 'INSERT_SUGGESTION'; payload?: string }
   | { type: 'DISMISS_REVIEW' }
   | { type: 'APPROVE' }
 
@@ -71,7 +71,7 @@ function reducer(state: AppState, action: Action): AppState {
 
     case 'INSERT_SUGGESTION': {
       if (!state.generatedSuggestion || !state.reviewFactor) return state
-      const newSpan: Span = { text: state.generatedSuggestion, factor: state.reviewFactor }
+      const newSpan: Span = { text: action.payload ?? state.generatedSuggestion, factor: state.reviewFactor }
       return {
         ...state,
         analyzedSpans: [...state.analyzedSpans, newSpan],
@@ -158,7 +158,7 @@ export default function JDAnalyzer() {
                   factor={state.reviewFactor}
                   suggestion={state.generatedSuggestion!}
                   currentSpans={state.analyzedSpans}
-                  onInsert={() => dispatch({ type: 'INSERT_SUGGESTION' })}
+                  onInsert={(text) => dispatch({ type: 'INSERT_SUGGESTION', payload: text })}
                   onDismiss={() => dispatch({ type: 'DISMISS_REVIEW' })}
                 />
               ) : (

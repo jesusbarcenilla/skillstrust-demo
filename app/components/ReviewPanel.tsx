@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Factor, Span } from '@/app/lib/types'
 
 const FACTOR_LABELS: Record<Factor, string> = {
@@ -22,11 +23,12 @@ interface Props {
   factor: Factor
   suggestion: string
   currentSpans: Span[]
-  onInsert: () => void
+  onInsert: (text: string) => void
   onDismiss: () => void
 }
 
 export default function ReviewPanel({ factor, suggestion, currentSpans, onInsert, onDismiss }: Props) {
+  const [editedSuggestion, setEditedSuggestion] = useState(suggestion)
   const currentText = currentSpans.map(s => s.text).join(' ')
 
   return (
@@ -45,10 +47,15 @@ export default function ReviewPanel({ factor, suggestion, currentSpans, onInsert
           <span className={`self-start rounded-full px-2 py-0.5 text-xs font-medium ${BADGE_COLORS[factor]}`}>
             {FACTOR_LABELS[factor]}
           </span>
-          <p className="text-sm text-gray-800 leading-7">{suggestion}</p>
+          <textarea
+            rows={4}
+            value={editedSuggestion}
+            onChange={e => setEditedSuggestion(e.target.value)}
+            className="rounded border border-gray-300 p-2 text-sm text-gray-800 leading-7 focus:border-blue-400 focus:outline-none resize-none"
+          />
           <div className="flex gap-2 mt-auto">
             <button
-              onClick={onInsert}
+              onClick={() => onInsert(editedSuggestion)}
               className="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700"
             >
               Insert
