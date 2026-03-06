@@ -16,7 +16,7 @@ export interface Snapshot {
 }
 
 export interface AppState {
-  phase: 'input' | 'analyzed' | 'approved'
+  phase: 'input' | 'analyzed' | 'review' | 'approved'
   rawText: string
   analyzedSpans: Span[]
   hiddenFactors: Set<Factor>

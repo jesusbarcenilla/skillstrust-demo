@@ -1,6 +1,6 @@
 import { AlertTriangle, Eye, EyeOff } from 'lucide-react'
 import { Factor, Span, AppState, ALL_FACTORS } from '@/app/lib/types'
-import { FACTOR_LABELS, DOT_COLORS } from '@/app/lib/factors'
+import { FACTOR_LABELS, DOT_COLORS, FACTOR_ALERT_COLORS } from '@/app/lib/factors'
 
 interface Props {
   spans: Span[]
@@ -60,15 +60,15 @@ export default function Sidebar({ spans, hiddenFactors, phase, onToggleFactor, o
         ) : (
           <ul className="flex flex-col gap-2">
             {missingFactors.map(factor => (
-              <li key={factor} className="rounded border border-orange-200 bg-orange-50 p-2">
-                <div className="flex items-center gap-1 text-sm text-orange-700 mb-1">
+              <li key={factor} className={`rounded border p-2 ${FACTOR_ALERT_COLORS[factor].card}`} >
+                <div className={`flex items-center gap-1 text-sm mb-1 ${FACTOR_ALERT_COLORS[factor].text}`}>
                   <AlertTriangle size={14} />
                   <span>{FACTOR_LABELS[factor]} missing</span>
                 </div>
                 {phase !== 'approved' && (
                   <button
                     onClick={() => onGenerateFactor(factor)}
-                    className="text-xs font-medium text-orange-800 underline hover:no-underline"
+                    className={`text-xs font-medium underline hover:no-underline ${FACTOR_ALERT_COLORS[factor].button}`}
                   >
                     Generate {FACTOR_LABELS[factor]}
                   </button>

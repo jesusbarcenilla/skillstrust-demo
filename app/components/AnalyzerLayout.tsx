@@ -5,6 +5,7 @@ import AnalyzerHeader from './AnalyzerHeader'
 import InputPhase from './InputPhase'
 import AnalyzedPhase from './AnalyzedPhase'
 import ApprovedPhase from './ApprovedPhase'
+import ReviewPhase from './ReviewPhase'
 import Sidebar from './Sidebar'
 
 type Props = {
@@ -31,11 +32,18 @@ export default function AnalyzerLayout({ state, dispatch }: Props) {
             <AnalyzedPhase
               analyzedSpans={state.analyzedSpans}
               hiddenFactors={state.hiddenFactors}
-              reviewFactor={state.reviewFactor}
-              generatedSuggestion={state.generatedSuggestion}
+              onApprove={() => dispatch({ type: 'APPROVE' })}
+              onReview={f => dispatch({ type: 'OPEN_REVIEW', payload: f })}
+            />
+          )}
+
+          {state.phase === 'review' && state.reviewFactor && (
+            <ReviewPhase
+              key={state.reviewFactor}
+              factor={state.reviewFactor}
+              suggestion={state.generatedSuggestion!}
               onInsert={text => dispatch({ type: 'INSERT_SUGGESTION', payload: text })}
               onDismiss={() => dispatch({ type: 'DISMISS_REVIEW' })}
-              onApprove={() => dispatch({ type: 'APPROVE' })}
             />
           )}
 

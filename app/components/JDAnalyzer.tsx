@@ -62,6 +62,7 @@ function reducer(state: AppState, action: Action): AppState {
     case 'OPEN_REVIEW':
       return {
         ...state,
+        phase: 'review',
         reviewFactor: action.payload,
         generatedSuggestion: generate(action.payload),
       }
@@ -71,6 +72,7 @@ function reducer(state: AppState, action: Action): AppState {
       const newSpan: Span = { text: action.payload ?? state.generatedSuggestion, factor: state.reviewFactor }
       return {
         ...state,
+        phase: 'analyzed',
         analyzedSpans: [...state.analyzedSpans, newSpan],
         reviewFactor: null,
         generatedSuggestion: null,
@@ -78,7 +80,7 @@ function reducer(state: AppState, action: Action): AppState {
     }
 
     case 'DISMISS_REVIEW':
-      return { ...state, reviewFactor: null, generatedSuggestion: null }
+      return { ...state, phase: 'analyzed', reviewFactor: null, generatedSuggestion: null }
 
     case 'APPROVE':
       return {
