@@ -19,16 +19,37 @@ const CANNED_SUGGESTIONS: Record<Factor, string> = {
 }
 
 export function analyze(text: string): Span[] {
-  const sentences = text.split(/(?<=[.!?])\s+/).filter(s => s.trim().length > 0)
+  // Split on whitespace after sentence-ending punctuation, keeping the whitespace as a captured group
+  const parts = text.split(/(?<=[.!?])(\s+)/)
+  const spans: Span[] = []
 
-  return sentences.map(sentence => {
+  for (let i = 0; i < parts.length; i++) {
+    const part = parts[i]
+    if (!part) continue
+
+    // Odd indices are the captured whitespace delimiters — preserve as null spans
+    if (i % 2 === 1) {
+      spans.push({ text: part, factor: null })
+      continue
+    }
+
+    if (!part.trim()) {
+      spans.push({ text: part, factor: null })
+      continue
+    }
+
+    let matched = false
     for (const [factor, pattern] of FACTOR_PATTERNS) {
-      if (pattern.test(sentence)) {
-        return { text: sentence, factor }
+      if (pattern.test(part)) {
+        spans.push({ text: part, factor })
+        matched = true
+        break
       }
     }
-    return { text: sentence, factor: null }
-  })
+    if (!matched) spans.push({ text: part, factor: null })
+  }
+
+  return spans
 }
 
 export function generate(factor: Factor): string {

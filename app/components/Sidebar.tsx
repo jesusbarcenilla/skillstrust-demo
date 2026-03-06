@@ -1,23 +1,6 @@
 import { AlertTriangle, Eye, EyeOff } from 'lucide-react'
 import { Factor, Span, AppState, ALL_FACTORS } from '@/app/lib/types'
-
-const FACTOR_LABELS: Record<Factor, string> = {
-  skills: 'Skills',
-  effort: 'Effort',
-  working_conditions: 'Working Conditions',
-  autonomy: 'Autonomy',
-  influence: 'Influence',
-  complexity: 'Complexity',
-}
-
-const DOT_COLORS: Record<Factor, string> = {
-  skills:             'bg-green-400',
-  effort:             'bg-yellow-400',
-  working_conditions: 'bg-orange-400',
-  autonomy:           'bg-blue-200',
-  influence:          'bg-blue-400',
-  complexity:         'bg-blue-600',
-}
+import { FACTOR_LABELS, DOT_COLORS } from '@/app/lib/factors'
 
 interface Props {
   spans: Span[]

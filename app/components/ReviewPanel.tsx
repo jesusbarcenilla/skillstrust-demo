@@ -1,23 +1,6 @@
 import { useState } from 'react'
 import { Factor, Span } from '@/app/lib/types'
-
-const FACTOR_LABELS: Record<Factor, string> = {
-  skills: 'Skills',
-  effort: 'Effort',
-  working_conditions: 'Working Conditions',
-  autonomy: 'Autonomy',
-  influence: 'Influence',
-  complexity: 'Complexity',
-}
-
-const BADGE_COLORS: Record<Factor, string> = {
-  skills:             'bg-green-200 text-green-900',
-  effort:             'bg-yellow-200 text-yellow-900',
-  working_conditions: 'bg-orange-200 text-orange-900',
-  autonomy:           'bg-blue-100 text-blue-900',
-  influence:          'bg-blue-300 text-blue-900',
-  complexity:         'bg-blue-500 text-white',
-}
+import { FACTOR_LABELS, FACTOR_COLORS } from '@/app/lib/factors'
 
 interface Props {
   factor: Factor
@@ -44,7 +27,7 @@ export default function ReviewPanel({ factor, suggestion, currentSpans, onInsert
         {/* Right: suggestion */}
         <div className="rounded border border-gray-200 bg-white p-4 flex flex-col gap-3">
           <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Suggested Addition</h3>
-          <span className={`self-start rounded-full px-2 py-0.5 text-xs font-medium ${BADGE_COLORS[factor]}`}>
+          <span className={`self-start rounded-full px-2 py-0.5 text-xs font-medium ${FACTOR_COLORS[factor]}`}>
             {FACTOR_LABELS[factor]}
           </span>
           <textarea
