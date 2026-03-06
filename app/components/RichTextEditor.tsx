@@ -6,7 +6,7 @@ import StarterKit from '@tiptap/starter-kit'
 import Placeholder from '@tiptap/extension-placeholder'
 import { Bold, Italic, List, ListOrdered, Heading2, Heading3 } from 'lucide-react'
 import { Factor, Span } from '@/app/lib/types'
-import { FACTOR_COLORS } from '@/app/lib/factors'
+import { FACTOR_COLORS, FACTOR_LABELS } from '@/app/lib/factors'
 
 interface RichTextEditorProps {
   onChange?: (plainText: string) => void
@@ -22,6 +22,11 @@ const FactorMark = Mark.create({
         default: null,
         parseHTML: (el: Element) => el.getAttribute('data-factor'),
         renderHTML: (attrs: Record<string, string>) => ({ 'data-factor': attrs.factor }),
+      },
+      label: {
+        default: null,
+        parseHTML: (el: Element) => el.getAttribute('data-label'),
+        renderHTML: (attrs: Record<string, string>) => ({ 'data-label': attrs.label }),
       },
     }
   },
@@ -44,7 +49,7 @@ function spansToHtml(spans: Span[], hiddenFactors: Set<Factor>): string {
         .replace(/>/g, '&gt;')
         .replace(/\n/g, '<br>')
       if (!span.factor || hiddenFactors.has(span.factor)) return escaped
-      return `<mark data-factor="${span.factor}">${escaped}</mark>`
+      return `<mark data-factor="${span.factor}" data-label="${FACTOR_LABELS[span.factor]}">${escaped}</mark>`
     })
     .join('')
   return `<p>${inner}</p>`

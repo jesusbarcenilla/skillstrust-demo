@@ -42,3 +42,31 @@ body {
 .tiptap li { margin: 0.1rem 0; }
 .tiptap strong { font-weight: 700; }
 .tiptap em { font-style: italic; }
+
+/* Factor tooltip on highlighted spans */
+.tiptap mark[data-factor] {
+  position: relative;
+  cursor: default;
+}
+.tiptap mark[data-factor]::after {
+  content: attr(data-label);
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: #1f2937;
+  color: #fff;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  z-index: 10;
+}
+.tiptap mark[data-factor]:hover::after {
+  opacity: 1;
+}
