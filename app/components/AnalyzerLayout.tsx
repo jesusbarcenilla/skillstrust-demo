@@ -14,15 +14,11 @@ type Props = {
 
 export default function AnalyzerLayout({ state, dispatch }: Props) {
   return (
-    <div className="flex flex-col min-h-screen bg-white">
-      <AnalyzerHeader
-        version={state.version}
-        phase={state.phase}
-        onApprove={() => dispatch({ type: 'APPROVE' })}
-      />
+    <div className="flex flex-col h-full overflow-y-auto">
+      <AnalyzerHeader version={state.version} />
 
-      <div className="flex flex-1 overflow-hidden">
-        <main className="flex-1 overflow-auto p-6">
+      <div className="flex flex-row h-full overflow-y-auto">
+        <main className="flex-1 p-6 flex justify-center">
           {state.phase === 'input' && (
             <InputPhase
               rawText={state.rawText}
@@ -39,6 +35,7 @@ export default function AnalyzerLayout({ state, dispatch }: Props) {
               generatedSuggestion={state.generatedSuggestion}
               onInsert={text => dispatch({ type: 'INSERT_SUGGESTION', payload: text })}
               onDismiss={() => dispatch({ type: 'DISMISS_REVIEW' })}
+              onApprove={() => dispatch({ type: 'APPROVE' })}
             />
           )}
 

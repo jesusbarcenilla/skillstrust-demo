@@ -20,11 +20,11 @@ export default function Sidebar({ spans, hiddenFactors, phase, onToggleFactor, o
     <aside className="w-72 shrink-0 border-l border-gray-200 bg-gray-50 p-4 flex flex-col gap-6">
       {/* Legend */}
       <div>
-        <div className="flex items-center justify-between mb-2">
+        <div className="flex items-center justify-between">
           <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Evidence Factors</h2>
           <button
             onClick={hiddenFactors.size === 0 ? onHideAll : onShowAll}
-            className="rounded p-0.5 hover:bg-gray-100"
+            className="rounded p-0.5 hover:bg-gray-100 px-2"
           >
             {hiddenFactors.size === 0
               ? <Eye size={14} className="text-gray-400" />
