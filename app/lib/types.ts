@@ -24,4 +24,5 @@ export interface AppState {
   generatedSuggestion: string | null
   snapshot: Snapshot | null
   version: number
+  isLoading: boolean
 }

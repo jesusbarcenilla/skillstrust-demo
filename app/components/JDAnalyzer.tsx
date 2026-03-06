@@ -1,18 +1,18 @@
 'use client'
 
-import { useReducer } from 'react'
+import { useReducer, useCallback } from 'react'
 import { AppState, Factor, Span, ALL_FACTORS } from '@/app/lib/types'
-import { analyze, generate } from '@/app/lib/mockLlm'
 import AnalyzerLayout from './AnalyzerLayout'
 
 export type Action =
   | { type: 'SET_TEXT'; payload: string }
-  | { type: 'ANALYSE' }
+  | { type: 'ANALYSE'; payload?: Span[] }
+  | { type: 'SET_LOADING'; payload: boolean }
   | { type: 'RESET' }
   | { type: 'TOGGLE_FACTOR'; payload: Factor }
   | { type: 'SHOW_ALL_FACTORS' }
   | { type: 'HIDE_ALL_FACTORS' }
-  | { type: 'OPEN_REVIEW'; payload: Factor }
+  | { type: 'OPEN_REVIEW'; payload: Factor; suggestion?: string }
   | { type: 'INSERT_SUGGESTION'; payload?: string }
   | { type: 'DISMISS_REVIEW' }
   | { type: 'APPROVE' }
@@ -26,6 +26,7 @@ const initialState: AppState = {
   generatedSuggestion: null,
   snapshot: null,
   version: 1,
+  isLoading: false,
 }
 
 function reducer(state: AppState, action: Action): AppState {
@@ -33,11 +34,15 @@ function reducer(state: AppState, action: Action): AppState {
     case 'SET_TEXT':
       return { ...state, rawText: action.payload }
 
+    case 'SET_LOADING':
+      return { ...state, isLoading: action.payload }
+
     case 'ANALYSE':
       return {
         ...state,
         phase: 'analyzed',
-        analyzedSpans: analyze(state.rawText),
+        analyzedSpans: action.payload ?? [],
+        isLoading: false,
       }
 
     case 'RESET':
@@ -64,7 +69,8 @@ function reducer(state: AppState, action: Action): AppState {
         ...state,
         phase: 'review',
         reviewFactor: action.payload,
-        generatedSuggestion: generate(action.payload),
+        generatedSuggestion: action.suggestion ?? null,
+        isLoading: false,
       }
 
     case 'INSERT_SUGGESTION': {
@@ -100,7 +106,51 @@ function reducer(state: AppState, action: Action): AppState {
   }
 }
 
-export default function JDAnalyzer() {
+export default function JDAnalyzer({ provider }: { provider: string }) {
   const [state, dispatch] = useReducer(reducer, initialState)
-  return <AnalyzerLayout state={state} dispatch={dispatch} />
+
+  const asyncDispatch = useCallback(
+    async (action: Action) => {
+      if (action.type === 'ANALYSE') {
+        dispatch({ type: 'SET_LOADING', payload: true })
+        try {
+          const res = await fetch('/api/analyze', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: state.rawText }),
+          })
+          if (!res.ok) throw new Error('Analysis request failed')
+          const { spans } = await res.json()
+          dispatch({ type: 'ANALYSE', payload: spans })
+        } catch (err) {
+          console.error(err)
+          dispatch({ type: 'SET_LOADING', payload: false })
+        }
+        return
+      }
+
+      if (action.type === 'OPEN_REVIEW') {
+        dispatch({ type: 'SET_LOADING', payload: true })
+        try {
+          const res = await fetch('/api/generate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ factor: action.payload }),
+          })
+          if (!res.ok) throw new Error('Generation request failed')
+          const { suggestion } = await res.json()
+          dispatch({ type: 'OPEN_REVIEW', payload: action.payload, suggestion })
+        } catch (err) {
+          console.error(err)
+          dispatch({ type: 'SET_LOADING', payload: false })
+        }
+        return
+      }
+
+      dispatch(action)
+    },
+    [state.rawText, dispatch],
+  )
+
+  return <AnalyzerLayout state={state} dispatch={asyncDispatch} provider={provider} />
 }

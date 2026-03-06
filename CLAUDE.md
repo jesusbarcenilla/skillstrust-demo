@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A Next.js prototype for Skills Trust that extracts and highlights evidence factors from job descriptions. It classifies text spans into six factors: **Skills**, **Effort**, **Working Conditions**, **Autonomy**, **Influence**, and **Complexity** — helping users identify gaps in JD documentation.
 
-The LLM integration is currently **mocked** with a keyword-regex classifier (`app/lib/mockLlm.ts`). The real integration point is a planned Route Handler at `app/api/analyze/route.ts` calling `gemini-2.5-flash-preview-09-2025`.
+The LLM integration is currently **mocked** with a keyword-regex classifier (`app/lib/mockLlm.ts`). The real integration point is a planned Route Handler at `app/api/analyze/route.ts` calling `gemini-2.5-flash`.
 
 ## Commands
 
